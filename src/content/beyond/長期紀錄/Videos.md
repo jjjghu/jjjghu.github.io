@@ -12,6 +12,7 @@ icon: play
 - [致迷茫焦慮的00後們（上）](https://www.bilibili.com/video/BV1YtZWBeEVu/?share_source=copy_web&vd_source=360585d382bfb7f5deadb7d2139b8d65)（我是喜悅）
 - [如何理財，如何愛人，如何破產](https://www.youtube.com/watch?v=ihy4w9UJFu0)（陳一枝）
 - [如何在地獄難度下找工作？](https://www.youtube.com/watch?v=Koh5WpuX8VA)（陳一枝）
+- [「上岸」：千萬中國畢業生求職記 揭開國企招聘騙局](https://www.youtube.com/watch?v=4QO1Io4IrOE)(BBC News 中文)
 - [熬夜是如何讓我們變老的！（含自救指南）](https://youtu.be/1Hq21XvJ0N0)（shuaisoserious）
 - [我花了一個月，搞懂了這一幀](https://www.bilibili.com/video/BV1zsr5Y7Ecy/?share_source=copy_web&vd_source=360585d382bfb7f5deadb7d2139b8d65)（老奇好好奇）
 - [第一次世界大戰是怎麼回事](https://youtube.com/playlist?list=PLFgG4A0M9Uyw8Yx5_7j_561w4yO4yu_j9)（大時叔叔）
