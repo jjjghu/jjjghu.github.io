@@ -1,5 +1,5 @@
 ---
-import { UI_TEXT, t } from "../i18n/ui";
+import { UI_TEXT } from "../i18n/ui";
 import { getDifficultyClass, getDifficultyLabel, difficultyKey } from "../utils/difficulty";
 
 interface Props {
@@ -16,12 +16,12 @@ const { difficulties = [] } = Astro.props;
 >
     <button id="diff-btn" class="interactive-container md dropdown-btn diff-btn" data-dropdown="diff-menu">
         <i class="bx bx-bar-chart-alt-2"></i>
-        <span class="diff-label" {...t("diff_all")}>{UI_TEXT.diff_all.cn}</span>
+        <span class="diff-label">{UI_TEXT.diff_all}</span>
     </button>
 
     <div id="diff-menu" class="dropdown-menu diff-menu">
-        <div class="dropdown-option diff-option active" data-value="all" {...t("diff_all")}>
-            {UI_TEXT.diff_all.cn}
+        <div class="dropdown-option diff-option active" data-value="all" data-cn={UI_TEXT.diff_all}>
+            {UI_TEXT.diff_all}
         </div>
         {
             difficulties.map((diff) => (

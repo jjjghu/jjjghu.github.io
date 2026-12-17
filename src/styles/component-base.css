@@ -64,7 +64,7 @@
   font-size: var(--fs-md);
 }
 
-/* --- 右下角的圓形浮動按鈕（語言、設定）；各元件只定義自己的位置 --- */
+/* --- 右下角的圓形浮動按鈕（平台、主題）；各元件只定義自己的位置 --- */
 .floating-btn {
   position: fixed;
   bottom: 20px;
@@ -81,7 +81,7 @@
   color: var(--color-fg-default);
   cursor: pointer;
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
-  transition: all 0.2s;
+  transition: background-color 0.2s, transform 0.2s;
 }
 
 .floating-btn:hover {

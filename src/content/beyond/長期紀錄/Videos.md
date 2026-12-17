@@ -19,8 +19,11 @@ icon: play
 - [二戰的蘇聯是怎麼一步步成長起來的？](https://youtu.be/VPdd3Pt1AMc?si=hvL9Zfyqm1U5LL84)（大時叔叔）
 - [為什麼現代人的愛情，越來越像一場交易？](https://b23.tv/hejTSy1)（Jonathan Bi 與 劉擎）
 - [電車難題怎麼解？哲學家的四種破解方案](https://www.youtube.com/watch?v=t_5QyuJyKfQ)（大問題）
+- [【黃金三兄弟】追逐夢想掏金夢！三兄弟其利斷金！好日子要來了！ feat.餵飽豬 | 反正我很閒](https://www.youtube.com/watch?v=obqrIjodgWY)（反正我很閒）
 - ["牛市股神"為什麼很多都活不到最後？](https://www.youtube.com/watch?v=DwaOcaFXeCk)（老周橫眉）
 - [中國男女為什麼越來越恨對方？時代峰峻衝突背後的青年困境](https://www.youtube.com/watch?v=-Tr02nmPbzE)（老周橫眉）
+- [全球矚目「梁傑財事件」，引爆了全球亞裔的怒火！？ 種族暴力為何接連不斷？](https://www.youtube.com/watch?v=nipq4gl6jHU)
+- [梁傑財之死：美國黑人的百年困境，是歷史、文化，還是基因？ ](https://www.youtube.com/watch?v=wOHuJB76Ikk)（超級歪 SuperY）
 - [Podcast 裝腔觀察：中產連休息，都要包裝成心靈成長課題](https://www.youtube.com/watch?v=6HXg3f6wils)（罐頭辰）
 - [《繼續》| 我們究竟把多少決定交給了AI？](https://www.bilibili.com/video/BV1yZnP6rE4r?vd_source=360585d382bfb7f5deadb7d2139b8d65)（惠普 Hyper）
 - [一秒穿越！留住時空的技術已經來了？](https://www.youtube.com/watch?v=VjB69-nirZ0)（影視颶風）
@@ -32,7 +35,7 @@ icon: play
 - [為什麼說男大學生情商低](https://www.bilibili.com/video/BV1Rj411h75M/?share_source=copy_web&vd_source=360585d382bfb7f5deadb7d2139b8d65)（Zhan）
 - [天崩開局，讀博兩年，我的論文中了頂會](https://www.bilibili.com/video/BV1LZbF6vEVR/?share_source=copy_web&vd_source=360585d382bfb7f5deadb7d2139b8d65)（Zhan）
 - [如何讓你的意見變成有價值的評論](https://youtu.be/YUPAebe6roo)（沒轉外框的學藝股長）
-- [蔡康永x羅永浩的十字路口](https://www.youtube.com/watch?v=lIwxZ7wcbn4)（羅永浩）
+- [最偉大的龐氏騙局？從上街到躺平，為什麼最後買單的總是晚出生的人](https://youtu.be/56x-mG7jUqY)
 - [在你不知道的角落，前端的未來正在回歸本源](https://www.youtube.com/watch?v=J_xIxliB0Jo)（原子能）
 - [撥了十個小時紋絲不動，這玩意兒真是人類能打開的嗎？](https://www.youtube.com/watch?v=fr-pDoXgkts)（GM 的秘密基地）
-- [精緻利己主義：人人喊打，人人參與？](https://www.youtube.com/watch?v=lQd3vLDMX5k)（本子在隔壁 Benzi）
+- [從偏見到和解：台灣陸配子女在「國安疑慮」下的身份認同－ BBC News 中文](https://www.youtube.com/watch?v=lXrnK-3mDzU)（BBC News 中文）

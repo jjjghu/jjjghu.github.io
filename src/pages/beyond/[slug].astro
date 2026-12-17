@@ -5,7 +5,8 @@ import { getCollection, render } from "astro:content";
 import BeyondLayout from "../../layouts/BeyondLayout.astro";
 import { BEYOND_COLLECTION } from "../../constants";
 import { UI_TEXT } from "../../i18n/ui";
-import { describeEntry, newestFirst } from "../../utils/beyond";
+import SeasonIcon from "../../components/SeasonIcon.astro";
+import { describeEntry, newestFirst, seasonOf, termOn } from "../../utils/beyond";
 
 export async function getStaticPaths() {
     const entries = await getCollection(BEYOND_COLLECTION);
@@ -30,11 +31,17 @@ const { Content, remarkPluginFrontmatter } = await render(entry);
 // 長期紀錄的跳轉清單：文中每張連結卡片一項（由 plugins/remark-link-card.mjs 收集）
 const toc: { title: string; href: string }[] = info.dated ? [] : (remarkPluginFrontmatter.cards ?? []);
 const [year, month] = info.month.split("-").map(Number);
+// 閱讀氛圍：每個選項用自己的字體顯示，看一眼就知道換過去的感覺（配色在 BeyondLayout 的 html[data-mood]）
+const MOODS = [
+    { id: "report", label: "報導" },
+    { id: "letter", label: "信紙" },
+    { id: "notebook", label: "手札" },
+];
 ---
 
 <BeyondLayout
     title={info.title}
-    description={`${UI_TEXT.beyond_title.cn}：${info.title}`}
+    description={`${UI_TEXT.beyond_title}：${info.title}`}
     source={import.meta.env.DEV ? entry.filePath : undefined}
 >
     {
@@ -57,22 +64,39 @@ const [year, month] = info.month.split("-").map(Number);
         {
             info.dated ? (
                 <time class="leaf" datetime={info.iso}>
-                    <span class="leaf-day">{info.day}</span>
-                    <span class="leaf-sub">
+                    <span class="leaf-band">
                         {year} 年 {month} 月
                     </span>
+                    <span class="leaf-day">{info.day}</span>
+                    <span class="leaf-divider">
+                        <SeasonIcon season={seasonOf(month)} />
+                    </span>
                     <span class="leaf-sub">{info.weekday}</span>
+                    <span class="leaf-term" aria-hidden="true">
+                        {termOn(year, month, info.day)}
+                    </span>
                 </time>
             ) : (
                 <div class="leaf">
+                    <span class="leaf-band">持續更新</span>
                     <span class="leaf-day">∞</span>
-                    <span class="leaf-sub">持續更新</span>
                 </div>
             )
         }
         <div>
             <h1>{info.title}</h1>
             <div class="title-note">約 {info.chars.toLocaleString("en-US")} 字</div>
+            <div class="mood" role="radiogroup" aria-labelledby="mood-label">
+                <span id="mood-label" class="mood-label">字體</span>
+                {
+                    MOODS.map(({ id, label }) => (
+                        <label class={`mood-option mood-${id}`}>
+                            <input type="radio" name="mood" value={id} checked={id === "report"} />
+                            {label}
+                        </label>
+                    ))
+                }
+            </div>
         </div>
     </header>
 
@@ -110,7 +134,8 @@ const [year, month] = info.month.split("-").map(Number);
                     ({ target, label, next }) =>
                         target && (
                             <a class:list={{ "pager-next": next }} href={target.href}>
-                                <span class="leaf leaf-small">
+                                <span
+                                    class="leaf leaf-small">
                                     <span class="leaf-day">{target.day}</span>
                                     <span class="leaf-sub">{target.dateText.slice(0, 7)}</span>
                                 </span>
@@ -125,3 +150,79 @@ const [year, month] = info.month.split("-").map(Number);
         )
     }
 </BeyondLayout>
+
+<script>
+    // 閱讀氛圍：第一次繪製前已由 BeyondLayout 的 inline script 套上，這裡只同步選項並處理切換
+    const root = document.documentElement;
+    document.querySelectorAll<HTMLInputElement>(".mood input").forEach((radio) => {
+        radio.checked = radio.value === (root.dataset.mood ?? "report");
+        radio.addEventListener("change", () => {
+            if (radio.value === "report") delete root.dataset.mood;
+            else root.dataset.mood = radio.value;
+            try {
+                localStorage.setItem("beyondMood", radio.value);
+            } catch {}
+        });
+    });
+</script>
+
+<style>
+    /* 字體選擇：一排小字，選中的那個用墨色加底線 */
+    .mood {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 4px 16px;
+        margin-top: 12px;
+        color: var(--bz-muted);
+        font-size: 15px;
+        line-height: 1.5;
+    }
+
+    .mood-label {
+        font-family: var(--bz-sans);
+    }
+
+    .mood-option {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        min-height: 32px;
+        cursor: pointer;
+        text-decoration: underline transparent 2px;
+        text-underline-offset: 6px;
+        transition: color 0.2s ease, text-decoration-color 0.2s ease;
+    }
+
+    .mood-option input {
+        position: absolute;
+        opacity: 0;
+        pointer-events: none;
+    }
+
+    .mood-report {
+        font-family: var(--bz-sans);
+    }
+
+    .mood-letter {
+        font-family: var(--bz-serif);
+    }
+
+    .mood-notebook {
+        font-family: var(--bz-kai);
+    }
+
+    .mood-option:hover {
+        color: var(--bz-strong);
+    }
+
+    .mood-option:has(input:checked) {
+        color: var(--bz-strong);
+        text-decoration-color: var(--bz-accent);
+    }
+
+    .mood-option:has(input:focus-visible) {
+        outline: 2px solid var(--bz-accent);
+        outline-offset: 4px;
+    }
+</style>

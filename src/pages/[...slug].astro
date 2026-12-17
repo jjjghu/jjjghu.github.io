@@ -8,6 +8,7 @@ import DifficultyBadge from "../components/DifficultyBadge.astro";
 
 import { getPublicPosts, postSlug } from "../utils/postHelper.ts";
 import { serializeJson } from "../utils/security";
+import { LEETCODE_COLLECTION } from "../constants";
 
 export async function getStaticPaths() {
     return (await getPublicPosts()).map((post) => ({
@@ -29,6 +30,7 @@ const tags = post.data.tags || [];
     title={post.data.title}
     headings={headings}
     activeCategory={post.collection}
+    platformToggle={post.collection === LEETCODE_COLLECTION}
 >
     <div class="post-card">
         <div class="post-header-row">

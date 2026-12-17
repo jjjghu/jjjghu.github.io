@@ -11,14 +11,12 @@ import "boxicons/css/boxicons.min.css";
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
 import LanguageToggle from "../components/LanguageToggle.astro";
-import SettingIcon from "../components/SettingIcon.astro";
-import BackgroundEffect from "../components/BackgroundEffect.astro";
+import ThemeToggle from "../components/ThemeToggle.astro";
 import type { MarkdownHeading } from "astro";
 import { readFileSync } from "fs";
 import { join } from "path";
 import { OFFICIAL_THEMES, DEFAULT_THEME_ID } from "../themes";
 import { STORAGE_KEYS } from "../constants";
-import { APPEARANCE_SETTINGS } from "../scripts/settingsManager";
 
 // 在 build time 讀取官方主題 CSS，嵌入 head 腳本避免 FOUC
 const themeCSS = Object.fromEntries(
@@ -34,12 +32,14 @@ interface Props {
   title: string;
   headings?: MarkdownHeading[];
   activeCategory?: string;
+  /** LeetCode 頁面才需要平台切換（CN／COM） */
+  platformToggle?: boolean;
   description?: string;
   image?: string;
 }
 
 // 1. 接收 headings 參數 (Astro 會自動傳入 Markdown 的標題資訊)
-const { title, headings, activeCategory, description, image } = Astro.props;
+const { title, headings, activeCategory, description, image, platformToggle } = Astro.props;
 
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 const defaultDescription = "程式題目的解題思路";
@@ -78,7 +78,7 @@ const showTOC = headings && headings.length > 0;
     <meta name="twitter:url" content={canonicalURL} />
 
     <meta name="referrer" content="strict-origin-when-cross-origin" />
-    <script is:inline define:vars={{ themeCSS, lightThemeIds, defaultThemeId, K: STORAGE_KEYS, appearance: APPEARANCE_SETTINGS }}>
+    <script is:inline define:vars={{ themeCSS, lightThemeIds, defaultThemeId, K: STORAGE_KEYS }}>
       // 同步執行，在任何內容渲染前套用主題與設定，避免 FOUC
       (function () {
         try {
@@ -87,6 +87,7 @@ const showTOC = headings && headings.length > 0;
 
         // 1. 主題（官方主題 CSS 已在 build time 嵌入，不需要 fetch）
         const activeId = localStorage.getItem(K.activeThemeId) || defaultThemeId;
+        root.dataset.theme = activeId;
         root.classList.remove("light");
 
         if (activeId !== defaultThemeId) {
@@ -106,31 +107,13 @@ const showTOC = headings && headings.length > 0;
           if (lightThemeIds.includes(activeId)) root.classList.add("light");
         }
 
-        // 2. 外觀設定（定義來自 settingsManager.ts 的 APPEARANCE_SETTINGS，規則與 SettingsManager 一致）
-        appearance.forEach((setting) => {
-          const stored = localStorage.getItem(setting.key);
-          if (setting.type === "boolean") {
-            const enabled = stored === null ? setting.defaultValue : stored === "true";
-            if (enabled) root.classList.add(setting.cssClass);
-          } else if (setting.type === "color" && stored && /^#[a-fA-F0-9]{6}$/.test(stored)) {
-            root.style.setProperty(setting.cssVar, stored);
-          }
-        });
         } catch { /* Storage can be unavailable in privacy modes. */ }
       })();
-    </script>
-    <script>
-      import { storage } from '../scripts/storage';
-      import { STORAGE_KEYS } from '../constants';
-      import { applyTheme } from '../scripts/themeRuntime';
-      const activeId = storage.getItem(STORAGE_KEYS.activeThemeId);
-      if (activeId?.startsWith('custom-')) applyTheme(activeId);
     </script>
   </head>
 
   <body>
     <Header activeCategory={activeCategory} />
-    <BackgroundEffect />
 
     <main class:list={["content", { "has-toc": showTOC }]}>
       <article class="article-body">
@@ -156,8 +139,8 @@ const showTOC = headings && headings.length > 0;
     </main>
 
     <Footer />
-    <LanguageToggle />
-    <SettingIcon />
+    {platformToggle && <LanguageToggle />}
+    <ThemeToggle />
 
 
     <script>

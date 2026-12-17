@@ -1,12 +1,9 @@
-// 腳本端的語言介面：目前語言、變更通知、動態文字。
-// 靜態標記用 i18n/ui.ts 的 t()，由 LanguageToggle 統一切換。
+// 平台切換（力扣中國／國際版）的腳本端介面。storage key 沿用舊名 isEnglish：true 代表國際版。
+// 靜態標記寫 data-cn / data-en，由 LanguageToggle 統一切換。
 import { storage } from "./storage";
 import { STORAGE_KEYS, EVENTS } from "../constants";
-import { UI_TEXT, type UiKey } from "../i18n/ui";
 
 export const isEnglish = (): boolean => storage.getItem(STORAGE_KEYS.isEnglish) === "true";
-
-export const text = (key: UiKey): string => UI_TEXT[key][isEnglish() ? "en" : "cn"];
 
 export function onLanguageChange(listener: (isEnglish: boolean) => void): void {
   document.addEventListener(EVENTS.languageChange, (e) =>

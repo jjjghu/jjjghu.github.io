@@ -52,7 +52,7 @@
 
 /* --- Row --- */
 .file-row {
-  transition: all 0.2s ease;
+  transition: background-color 0.2s ease;
 
   padding: var(--post-list-pad-y) var(--post-list-pad-x);
   border-top: 1px solid var(--color-border-muted);
@@ -95,6 +95,23 @@
 
 .post-link:hover {
   color: var(--color-accent-fg);
+}
+
+/* 標題連結蓋住整列，點列上任何地方都進文章；列內沒有其他連結或按鈕，所以不會擋到東西 */
+.post-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+/* 鍵盤焦點畫在整列上，和可點範圍一致 */
+.post-link:focus-visible {
+  outline: none;
+}
+
+.file-row:has(.post-link:focus-visible) {
+  outline: 2px solid var(--color-accent-fg);
+  outline-offset: -2px;
 }
 
 .title-text {
@@ -144,11 +161,11 @@
 }
 
 /* --- Hover Glow Effect --- */
-html.hover-glow-enabled .file-row {
+.file-row {
   position: relative;
 }
 
-html.hover-glow-enabled .file-row::before {
+.file-row::before {
   content: "";
   position: absolute;
   left: 0;
@@ -158,21 +175,21 @@ html.hover-glow-enabled .file-row::before {
   background: var(--color-accent-fg);
   opacity: 0;
   transform: scaleY(0.3);
-  transition: all 0.2s ease-out;
+  transition: opacity 0.2s ease-out, transform 0.2s ease-out;
   box-shadow: 0 0 10px var(--color-accent-fg);
   pointer-events: none;
 }
 
-html.hover-glow-enabled .file-row:hover::before {
+.file-row:hover::before {
   opacity: 1;
   transform: scaleY(1);
 }
 
-html.hover-glow-enabled .file-row:hover .file-icon {
+.file-row:hover .file-icon {
   color: var(--color-accent-fg);
 }
 
-html.hover-glow-enabled .file-row:hover .title-text {
+.file-row:hover .title-text {
   color: var(--color-accent-fg);
   transition: color 0.2s ease;
 }

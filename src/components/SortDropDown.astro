@@ -1,5 +1,5 @@
 ---
-import { UI_TEXT, t, type UiKey } from "../i18n/ui";
+import { UI_TEXT, type UiKey } from "../i18n/ui";
 
 const options: { field: string; order: string; label: UiKey }[] = [
     { field: "id", order: "asc", label: "sort_id_asc" },
@@ -12,13 +12,13 @@ const options: { field: string; order: string; label: UiKey }[] = [
 <div class="dropdown-container sort-dropdown-container">
     <button id="sort-btn" class="interactive-container md dropdown-btn sort-btn" data-dropdown="sort-menu">
         <i class="bx bx-sort-alt-2"></i>
-        <span class="sort-label" {...t("sort_id_asc")}>{UI_TEXT.sort_id_asc.cn}</span>
+        <span class="sort-label">{UI_TEXT.sort_id_asc}</span>
     </button>
     <div id="sort-menu" class="dropdown-menu sort-menu">
         {
             options.map(({ field, order, label }) => (
-                <div class="dropdown-option sort-option" data-field={field} data-order={order} {...t(label)}>
-                    {UI_TEXT[label].cn}
+                <div class="dropdown-option sort-option" data-field={field} data-order={order}>
+                    {UI_TEXT[label]}
                 </div>
             ))
         }
@@ -28,7 +28,6 @@ const options: { field: string; order: string; label: UiKey }[] = [
 <script>
     import { listState } from "../scripts/listState";
     import { closeDropdown } from "../scripts/dropdown";
-    import { setLocalized } from "../scripts/language";
     import type { SortConfig } from "../types";
 
     const sortOptions = document.querySelectorAll<HTMLElement>(".sort-option");
@@ -38,7 +37,7 @@ const options: { field: string; order: string; label: UiKey }[] = [
         sortOptions.forEach((option) => {
             const active = option.dataset.field === sort.field && option.dataset.order === sort.order;
             option.classList.toggle("active", active);
-            if (active) setLocalized(sortLabel, option.dataset.cn, option.dataset.en);
+            if (active && sortLabel) sortLabel.textContent = option.textContent!.trim();
         });
     });
 

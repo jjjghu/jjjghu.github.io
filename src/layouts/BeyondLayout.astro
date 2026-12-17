@@ -4,6 +4,12 @@
 // 整頁是平的，只有日曆紙（列表頁的月曆、單篇頁的日曆頁）是浮起來的白紙；背後是很淡的年份浮水印。
 // 顏色與字級自成一套，不受站內主題（深色／淺色／遊戲）影響。
 import "katex/dist/katex.min.css";
+// 閱讀氛圍（信紙、手札）用的字體，放在站內（安全政策只允許同網域字型）。
+// 每種字切成約 110 個 unicode-range 小檔，瀏覽器只下載頁面上用到的字；沒選這個氛圍就一個也不下載。
+import "@fontsource/noto-serif-tc/400.css";
+import "@fontsource/noto-serif-tc/700.css";
+import "@fontsource/lxgw-wenkai-tc/400.css";
+import "@fontsource/lxgw-wenkai-tc/700.css";
 
 interface Props {
     title: string;
@@ -28,6 +34,13 @@ const { title, description = "解題以外的文字", wide = false, source } = A
         <meta name="referrer" content="strict-origin-when-cross-origin" />
         <meta name="theme-color" content="#f1f1f1" />
         <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+        <!-- 閱讀氛圍要在第一次繪製前套上，否則會先閃一下預設的紙色 -->
+        <script is:inline>
+            try {
+                const mood = localStorage.getItem("beyondMood");
+                if (mood === "letter" || mood === "notebook") document.documentElement.dataset.mood = mood;
+            } catch {}
+        </script>
     </head>
 
     <body data-source={source}>
@@ -70,7 +83,6 @@ const { title, description = "解題以外的文字", wide = false, source } = A
         --bz-faint: #b3b3b3; /* 月曆上沒有文章的日子 */
         --bz-mark: #e7e7e7; /* 年份浮水印，只比底色深一點 */
         --bz-rule: #d9d9d9;
-        --bz-accent: #0969da; /* 解題站淺色主題的強調色，維持一點關聯 */
         /* 解題站的文字顏色變數；/color、/gray 片段寫的 <span style="color:var(…)"> 在這裡也有顏色 */
         --color-accent-fg: var(--bz-accent);
         --color-fg-muted: var(--bz-muted);
@@ -80,7 +92,40 @@ const { title, description = "解題以外的文字", wide = false, source } = A
             -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif,
             "Apple Color Emoji", "Segoe UI Emoji";
         --bz-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        --bz-serif: "Noto Serif TC", "Songti TC", serif;
+        --bz-kai: "LXGW WenKai TC", "Kaiti TC", serif;
         --cal-flip: 350ms; /* 和 pages/beyond/index.astro 的 FLIP_MS 一致 */
+        --bz-accent: #3d5a73; /* 藍黑墨水；信紙、手札各有自己的墨色 */
+        --bz-body: var(--bz-sans); /* 內文與標題的字體，隨閱讀氛圍換 */
+    }
+
+    /* ---- 閱讀氛圍：一次換掉字體、紙色、墨色與強調色，而不只是字體 ---- */
+    /* 信紙：明體、米白紙、褐黑墨，強調色像封蠟的赭紅 */
+    html[data-mood="letter"] {
+        --bz-bg: #f3eee4;
+        --bz-fg: #3b352d;
+        --bz-strong: #231e18;
+        --bz-muted: #70665a;
+        --bz-faint: #bdb2a1;
+        --bz-mark: #e8e0d1;
+        --bz-rule: #dcd2c1;
+        --bz-white: #fbf8f2;
+        --bz-accent: #9c4a2f;
+        --bz-body: var(--bz-serif);
+    }
+
+    /* 手札：楷體、帶一點綠的紙、深墨綠，像鋼筆寫在筆記本上 */
+    html[data-mood="notebook"] {
+        --bz-bg: #eef0e8;
+        --bz-fg: #2f3a33;
+        --bz-strong: #1b2620;
+        --bz-muted: #5e6a62;
+        --bz-faint: #b0b9ae;
+        --bz-mark: #e1e5da;
+        --bz-rule: #d2d8cb;
+        --bz-white: #f8f9f4;
+        --bz-accent: #2f6b4f;
+        --bz-body: var(--bz-kai);
     }
 
     *,
@@ -111,8 +156,9 @@ const { title, description = "解題以外的文字", wide = false, source } = A
         margin: 0;
         background-color: var(--bz-bg);
         color: var(--bz-fg);
-        font-family: var(--bz-sans);
+        font-family: var(--bz-body);
         font-size: 18px;
+        transition: background-color 0.4s ease, color 0.4s ease;
         font-weight: 400; /* 內文用中等字重；字體沒有這個字重時瀏覽器會退回一般字重 */
         line-height: 2;
     }
@@ -219,23 +265,72 @@ const { title, description = "解題以外的文字", wide = false, source } = A
         gap: 24px;
     }
 
-    /* ---- 日曆紙：月曆和單篇頁的日曆頁共用。白紙、深色裝訂邊、柔和的陰影 ---- */
+    /* ---- 日曆紙：月曆和單篇頁的日曆頁共用。白紙，墨色和整頁的強調色相同（隨閱讀氛圍換） ---- */
     .leaf,
     .cal-sheet {
-        border-top: 12px solid var(--bz-strong);
+        --ink-line: color-mix(in srgb, var(--bz-accent) 35%, var(--bz-white));
         border-radius: 4px;
         background-color: var(--bz-white);
-        box-shadow: var(--bz-paper-shadow);
     }
 
+    /* 分隔線：兩段細線，中間是季節圖示 */
+    .cal-divider,
+    .leaf-divider {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        color: var(--bz-accent);
+    }
+
+    .cal-divider::before,
+    .cal-divider::after,
+    .leaf-divider::before,
+    .leaf-divider::after {
+        content: "";
+        flex: 1;
+        height: 1px;
+        background-color: var(--ink-line);
+    }
+
+    .season-icon {
+        flex: none;
+        width: 20px;
+        height: 20px;
+    }
+
+    /* 單篇頁的日曆頁：季節色的頁首寫年月，內框一圈細線，當下的節氣直排在右側背景 */
     .leaf {
+        position: relative;
+        isolation: isolate;
         display: flex;
         flex: none;
         flex-direction: column;
         align-items: center;
-        width: 96px;
-        padding: 8px 8px 12px;
+        width: 112px;
+        padding: 0 8px 12px;
+        overflow: hidden;
+        box-shadow: var(--bz-paper-shadow);
         text-align: center;
+    }
+
+    .leaf::after {
+        content: "";
+        position: absolute;
+        inset: 30px 4px 4px;
+        border: 1px solid var(--ink-line);
+        border-radius: 2px;
+        pointer-events: none;
+    }
+
+    .leaf-band {
+        align-self: stretch;
+        margin: 0 -8px 4px;
+        padding: 4px 0;
+        background-color: var(--bz-accent);
+        color: var(--bz-white);
+        font-size: 12px;
+        line-height: 1.5;
+        white-space: nowrap;
     }
 
     .leaf-day {
@@ -246,11 +341,30 @@ const { title, description = "解題以外的文字", wide = false, source } = A
         line-height: 1.25;
     }
 
+    .leaf-divider {
+        align-self: stretch;
+        margin: 2px 8px 4px;
+    }
+
     .leaf-sub {
         color: var(--bz-muted);
         font-size: 12px;
         white-space: nowrap;
         line-height: 1.5;
+    }
+
+    .leaf-term {
+        position: absolute;
+        top: 34px;
+        right: 6px;
+        z-index: -1;
+        color: color-mix(in srgb, var(--bz-accent) 10%, var(--bz-white));
+        font-size: 32px;
+        font-weight: 900;
+        line-height: 1;
+        writing-mode: vertical-rl;
+        pointer-events: none;
+        user-select: none;
     }
 
     /* 單篇頁的年份浮水印：在標題區後方靠右，完整顯示 */
@@ -722,7 +836,8 @@ const { title, description = "解題以外的文字", wide = false, source } = A
     .cal-sheet {
         grid-area: 1 / 1;
         visibility: hidden;
-        padding: 12px 16px 16px;
+        padding: 12px 12px 8px;
+        border: 1px solid var(--ink-line);
         transform-origin: top center;
     }
 
@@ -752,13 +867,13 @@ const { title, description = "解題以外的文字", wide = false, source } = A
 
     .cal-head {
         display: flex;
-        align-items: baseline;
+        align-items: flex-end;
         justify-content: space-between;
-        margin-bottom: 8px;
+        margin: 0 4px 8px;
     }
 
     .cal-month {
-        color: var(--bz-strong);
+        color: var(--bz-accent);
         font-size: 48px;
         font-weight: 700;
         font-variant-numeric: tabular-nums;
@@ -771,10 +886,12 @@ const { title, description = "解題以外的文字", wide = false, source } = A
     }
 
     .cal-year {
+        padding-bottom: 6px;
         color: var(--bz-muted);
-        font-size: 14px;
+        font-size: 12px;
         font-variant-numeric: tabular-nums;
-        letter-spacing: 0.1em;
+        line-height: 1.5;
+        text-align: right;
     }
 
     .cal-grid {
@@ -786,32 +903,108 @@ const { title, description = "解題以外的文字", wide = false, source } = A
         line-height: 28px;
     }
 
+    /* 每格留出下方的空間，節氣小字才放得下 */
     .cal-grid > * {
+        position: relative;
         width: 28px;
         height: 28px;
-        margin: 2px 0;
+        margin: 3px 0 9px;
         color: var(--bz-faint);
         text-align: center;
     }
 
     .cal-grid .cal-weekday {
+        margin: 0;
         color: var(--bz-muted);
         font-size: 11px;
     }
 
+    .cal-grid .cal-divider {
+        grid-column: 1 / -1;
+        width: auto;
+        height: auto;
+        margin: 0 4px 4px;
+        color: var(--bz-accent);
+        justify-self: stretch;
+    }
+
+    .cal-grid small {
+        position: absolute;
+        top: 100%;
+        left: 50%;
+        color: var(--bz-accent);
+        font-size: 10px;
+        font-weight: 400;
+        line-height: 1;
+        white-space: nowrap;
+        translate: -50% 1px;
+    }
+
+    /* 有日記的日子蓋一個季節色的章，字越多墨越重；章蓋得有點歪，滑過時擺正 */
     .cal-grid a {
-        border-radius: 999px;
+        border-radius: 3px;
         color: var(--bz-accent);
         font-weight: 700;
         text-decoration: none;
+        rotate: var(--tilt);
         transition:
+            rotate 0.2s,
             background-color 0.2s,
             color 0.2s;
     }
 
+    .cal-grid a small {
+        rotate: calc(-1 * var(--tilt)); /* 節氣字不跟著章歪 */
+        transition: rotate 0.2s;
+    }
+
+    .cal-grid .ink-1 {
+        box-shadow: inset 0 0 0 1.5px var(--bz-accent);
+    }
+
+    .cal-grid .ink-2 {
+        background-color: color-mix(in srgb, var(--bz-accent) 22%, var(--bz-white));
+    }
+
+    .cal-grid .ink-3,
     .cal-grid a:hover {
         background-color: var(--bz-accent);
         color: var(--bz-white);
+    }
+
+    .cal-grid a:hover,
+    .cal-grid a:hover small {
+        rotate: 0deg;
+    }
+
+    .cal-grid a:focus-visible {
+        outline: 2px solid var(--bz-accent);
+        outline-offset: 2px;
+    }
+
+    /* 底邊的日刻度：一天一道，週日稍長，有日記的日子是季節色 */
+    .cal-ruler {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        height: 10px;
+        margin: 4px 6px 0;
+    }
+
+    .cal-ruler i {
+        width: 1px;
+        height: 4px;
+        background-color: var(--ink-line);
+    }
+
+    .cal-ruler .is-sunday {
+        height: 7px;
+    }
+
+    .cal-ruler .is-entry {
+        width: 2px;
+        height: 10px;
+        background-color: var(--bz-accent);
     }
 
     .cal-bar {
@@ -993,7 +1186,11 @@ const { title, description = "解題以外的文字", wide = false, source } = A
     .leaf-small {
         width: 72px;
         padding: 4px 4px 8px;
-        border-top-width: 8px;
+        border-top: 8px solid var(--bz-accent);
+    }
+
+    .leaf-small::after {
+        content: none;
     }
 
     .leaf-small .leaf-day {

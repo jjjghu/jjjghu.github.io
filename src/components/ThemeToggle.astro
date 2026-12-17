@@ -1,0 +1,193 @@
+---
+import { UI_TEXT } from "../i18n/ui";
+
+// 圖形來自 Lucide（ISC 授權），手把與 beyond/index.astro 的 gamepad 是同一個圖示
+const GAMEPAD =
+  "M6 11h4M8 9v4M15 12h.01M18 10h.01M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z";
+---
+
+<!-- 點擊：深淺色切換。長按 2 秒：Game 主題彩蛋 -->
+<button
+  id="theme-toggle"
+  class="floating-btn theme-toggle-btn"
+  aria-label={UI_TEXT.theme_toggle}
+  title={UI_TEXT.theme_toggle}
+>
+  <svg class="theme-icon icon-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+  </svg>
+  <svg class="theme-icon icon-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <circle cx="12" cy="12" r="4"></circle>
+    <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+  </svg>
+  <span class="game-skin" aria-hidden="true">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d={GAMEPAD}></path>
+    </svg>
+  </span>
+</button>
+
+<style>
+  .theme-toggle-btn {
+    --game-bg: #131a40;
+    --game-icon: #f4c84a;
+    --game-charge: 1200ms; /* 2000ms 長按 - 800ms 靜默期 */
+    right: 20px; /* 每頁都有，固定在最角落；平台按鈕只在 LeetCode 頁排在它左邊（手機版在上方） */
+    overflow: hidden;
+    touch-action: none; /* 長按時不讓手機捲動或觸發系統手勢 */
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  .theme-toggle-btn:focus-visible {
+    outline: 2px solid var(--color-accent-fg);
+    outline-offset: 2px;
+  }
+
+  /* 顯示目前主題的圖示：深色是月亮，淺色是太陽 */
+  .icon-sun {
+    display: none;
+  }
+
+  :global(html.light) .icon-moon {
+    display: none;
+  }
+
+  :global(html.light) .icon-sun {
+    display: block;
+  }
+
+  /* Game 外觀：長按時從左往右掃過按鈕；在 Game 主題下常駐 */
+  .game-skin {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: inherit;
+    background-color: var(--game-bg);
+    color: var(--game-icon);
+    clip-path: inset(0 100% 0 0);
+    pointer-events: none;
+  }
+
+  :global(html[data-theme="game"]) .game-skin {
+    clip-path: inset(0);
+  }
+
+  .theme-toggle-btn.charging .game-skin {
+    animation: game-charge var(--game-charge) linear forwards;
+  }
+
+  :global(html[data-theme="game"]) .theme-toggle-btn.charging .game-skin {
+    animation-name: game-discharge;
+  }
+
+  @keyframes game-charge {
+    from { clip-path: inset(0 100% 0 0); }
+    to { clip-path: inset(0); }
+  }
+
+  @keyframes game-discharge {
+    from { clip-path: inset(0); }
+    to { clip-path: inset(0 0 0 100%); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .theme-toggle-btn.charging .game-skin {
+      animation: none;
+    }
+  }
+</style>
+
+<script>
+  import { STORAGE_KEYS } from "../constants";
+  import { DEFAULT_THEME_ID } from "../themes";
+  import { applyTheme } from "../scripts/themeRuntime";
+  import { storage } from "../scripts/storage";
+
+  const GAME_ID = "game";
+  const CHARGE_DELAY = 800; // 這之前完全沒動畫，一般點擊不會閃
+  const HOLD_DURATION = 2000;
+
+  const button = document.getElementById("theme-toggle");
+
+  function currentThemeId() {
+    return storage.getItem(STORAGE_KEYS.activeThemeId) || DEFAULT_THEME_ID;
+  }
+
+  function setTheme(id: string) {
+    storage.setItem(STORAGE_KEYS.activeThemeId, id);
+    applyTheme(id);
+  }
+
+  function themeBeforeGame() {
+    return storage.getItem(STORAGE_KEYS.themeBeforeGame) === "light" ? "light" : DEFAULT_THEME_ID;
+  }
+
+  // 一般點擊：深淺色互換；在 Game 主題時回到進入前的主題
+  function toggleLight() {
+    const id = currentThemeId();
+    if (id === GAME_ID) setTheme(themeBeforeGame());
+    else setTheme(id === "light" ? DEFAULT_THEME_ID : "light");
+  }
+
+  function toggleGame() {
+    const id = currentThemeId();
+    if (id === GAME_ID) {
+      setTheme(themeBeforeGame());
+    } else {
+      storage.setItem(STORAGE_KEYS.themeBeforeGame, id);
+      setTheme(GAME_ID);
+    }
+  }
+
+  let chargeTimer = 0;
+  let holdTimer = 0;
+  let longPressed = false; // 長按完成後，放開時的那次 click 不能再切深淺色
+
+  function startHold() {
+    cancelHold();
+    longPressed = false;
+    chargeTimer = window.setTimeout(() => button?.classList.add("charging"), CHARGE_DELAY);
+    holdTimer = window.setTimeout(() => {
+      longPressed = true;
+      button?.classList.remove("charging");
+      toggleGame();
+    }, HOLD_DURATION);
+  }
+
+  function cancelHold() {
+    clearTimeout(chargeTimer);
+    clearTimeout(holdTimer);
+    button?.classList.remove("charging");
+  }
+
+  button?.addEventListener("pointerdown", (e) => {
+    if (e.button === 0) startHold();
+  });
+  for (const type of ["pointerup", "pointerleave", "pointercancel"]) {
+    button?.addEventListener(type, cancelHold);
+  }
+  button?.addEventListener("contextmenu", (e) => e.preventDefault());
+  button?.addEventListener("click", () => {
+    if (longPressed) longPressed = false;
+    else toggleLight();
+  });
+
+  // 鍵盤：按住 Enter 或空白鍵也算長按。攔掉瀏覽器原生的 click，
+  // 否則按住 Enter 會連發 click，在深淺色之間來回跳
+  button?.addEventListener("keydown", (e) => {
+    if (e.key !== " " && e.key !== "Enter") return;
+    e.preventDefault();
+    if (!e.repeat) startHold();
+  });
+  button?.addEventListener("keyup", (e) => {
+    if (e.key !== " " && e.key !== "Enter") return;
+    e.preventDefault();
+    cancelHold();
+    if (longPressed) longPressed = false;
+    else toggleLight();
+  });
+</script>

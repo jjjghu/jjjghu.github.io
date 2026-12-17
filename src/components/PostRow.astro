@@ -1,7 +1,7 @@
 ---
 import DifficultyBadge from "./DifficultyBadge.astro";
 import TagBadge from "./TagBadge.astro";
-import { formatDateEN, formatDateCN } from "../utils/dateHelper";
+import { formatDateCN } from "../utils/dateHelper";
 import type { Post } from "../types";
 
 interface Props {
@@ -11,7 +11,6 @@ interface Props {
 const { post } = Astro.props;
 
 
-const dateEN = formatDateEN(new Date(post.date).toISOString().split('T')[0]);
 const dateCN = formatDateCN(new Date(post.date).toISOString().split('T')[0]);
 ---
 
@@ -69,7 +68,7 @@ const dateCN = formatDateCN(new Date(post.date).toISOString().split('T')[0]);
     </div>
 
     <!-- Date -->
-    <div class="col-date" data-cn={dateCN} data-en={dateEN}>
+    <div class="col-date">
         {dateCN}
     </div>
 </div>

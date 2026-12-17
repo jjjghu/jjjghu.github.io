@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { calendarMonths, describeEntry, newestFirst } from './beyond';
+import { calendarMonths, describeEntry, inkLevel, newestFirst, seasonOf, solarTerms, termOn } from './beyond';
 
 const entry = (id: string, data = {}) => describeEntry({ id, body: '內文', data });
 
@@ -43,5 +43,28 @@ describe('beyond entries', () => {
         expect(february.cells[3]).toBeNull();
         expect(february.cells[4]).toMatchObject({ day: 1 });
         expect(february.cells[32]?.entry?.id).toBe('2024_02_29');
+        // 篇數與字數每篇都算，節氣標在當天
+        expect(november).toMatchObject({ count: 2, chars: 4, season: 'winter' });
+        expect(november.cells[6]).toMatchObject({ day: 7, term: '立冬' });
+    });
+
+    it('computes solar terms, including the years the formula is off by a day', () => {
+        const dates = (year: number, month: number) => solarTerms(year, month).map((t) => `${t.name}${t.day}`);
+        expect(dates(2026, 11)).toEqual(['立冬7', '小雪22']);
+        expect(dates(2026, 12)).toEqual(['大雪7', '冬至22']);
+        expect(dates(2025, 2)).toEqual(['立春3', '雨水18']);
+        expect(dates(2026, 2)).toEqual(['立春4', '雨水18']);
+        expect(dates(2021, 12)).toEqual(['大雪7', '冬至21']);
+        expect(dates(2019, 1)).toEqual(['小寒5', '大寒20']);
+        expect(termOn(2026, 11, 26)).toBe('小雪');
+        expect(termOn(2026, 11, 3)).toBe('霜降');
+        expect(termOn(2026, 1, 2)).toBe('冬至');
+    });
+
+    it('maps months to seasons and character counts to ink', () => {
+        expect([1, 2, 4, 5, 7, 8, 10, 11, 12].map(seasonOf)).toEqual([
+            'winter', 'spring', 'spring', 'summer', 'summer', 'autumn', 'autumn', 'winter', 'winter',
+        ]);
+        expect([1115, 1500, 2499, 3134].map(inkLevel)).toEqual([1, 2, 2, 3]);
     });
 });

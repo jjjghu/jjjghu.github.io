@@ -10,7 +10,7 @@ import {
   getAllUniqueDifficulties,
   toPost,
 } from "../utils/postHelper.ts";
-import { UI_TEXT, t, tPlaceholder } from "../i18n/ui";
+import { UI_TEXT } from "../i18n/ui";
 import { serializeJson } from "../utils/security";
 
 const entries = await getPublicPosts();
@@ -22,7 +22,7 @@ const posts = entries.map(toPost);
 const postsJson = serializeJson(posts);
 ---
 
-<Layout title={UI_TEXT.header_title.cn}>
+<Layout title={UI_TEXT.header_title} platformToggle>
   <div class="page-container">
     <div class="filter-bar fouc-loading">
       <div class="search-wrapper">
@@ -31,7 +31,7 @@ const postsJson = serializeJson(posts);
           type="text"
           id="text-search"
           autocomplete="off"
-          {...tPlaceholder("search_keywords_placeholder")}
+          placeholder={UI_TEXT.search_keywords_placeholder}
         />
       </div>
 
@@ -43,9 +43,9 @@ const postsJson = serializeJson(posts);
           <DifficultyDropDown difficulties={uniqueDifficulties} />
         </div>
         <div class="result-count" id="result-count">
-          {UI_TEXT.result_count_prefix.cn}
+          {UI_TEXT.result_count_prefix}
           {posts.length}
-          {UI_TEXT.result_count_suffix.cn}
+          {UI_TEXT.result_count_suffix}
         </div>
       </div>
     </div>
@@ -53,10 +53,10 @@ const postsJson = serializeJson(posts);
     <!-- The list container: header + rows share the SAME grid -->
     <div class="file-list-container">
       <div class="file-list-header post-list-grid">
-        <div class="col-title" {...t("col_title")}>{UI_TEXT.col_title.cn}</div>
-        <div class="col-difficulty" {...t("col_difficulty")}>{UI_TEXT.col_difficulty.cn}</div>
-        <div class="col-tags" {...t("col_tags")}>{UI_TEXT.col_tags.cn}</div>
-        <div class="col-date" {...t("col_date")}>{UI_TEXT.col_date.cn}</div>
+        <div class="col-title">{UI_TEXT.col_title}</div>
+        <div class="col-difficulty">{UI_TEXT.col_difficulty}</div>
+        <div class="col-tags">{UI_TEXT.col_tags}</div>
+        <div class="col-date">{UI_TEXT.col_date}</div>
       </div>
 
       <div id="post-list" class="fouc-loading">
@@ -67,9 +67,9 @@ const postsJson = serializeJson(posts);
     <div
       id="no-results"
       style="display: none; padding: 2rem; text-align: center; color: var(--color-fg-muted);"
-      {...t("no_results")}
+     
     >
-      {UI_TEXT.no_results.cn}
+      {UI_TEXT.no_results}
     </div>
   </div>
 </Layout>
@@ -79,7 +79,7 @@ const postsJson = serializeJson(posts);
 <script>
   import "../scripts/dropdown";
   import { listState } from "../scripts/listState";
-  import { text, onLanguageChange } from "../scripts/language";
+  import { UI_TEXT } from "../i18n/ui";
 
   const textSearch = document.getElementById("text-search") as HTMLInputElement | null;
   const postList = document.getElementById("post-list")!;
@@ -92,7 +92,7 @@ const postsJson = serializeJson(posts);
 
   function renderCount(count: number) {
     if (resultCount) {
-      resultCount.textContent = `${text("result_count_prefix")} ${count} ${text("result_count_suffix")}`;
+      resultCount.textContent = `${UI_TEXT.result_count_prefix} ${count} ${UI_TEXT.result_count_suffix}`;
     }
   }
 
@@ -111,7 +111,6 @@ const postsJson = serializeJson(posts);
   });
 
   textSearch?.addEventListener("input", () => listState.update({ searchTerm: textSearch.value }));
-  onLanguageChange(() => renderCount(listState.visible().length));
 
   // 移除 FOUC 隱藏類，顯示內容
   postList.classList.remove("fouc-loading");

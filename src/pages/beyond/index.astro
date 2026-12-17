@@ -5,7 +5,8 @@ import { getCollection } from "astro:content";
 import BeyondLayout from "../../layouts/BeyondLayout.astro";
 import { BEYOND_COLLECTION } from "../../constants";
 import { UI_TEXT } from "../../i18n/ui";
-import { calendarMonths, describeEntry, newestFirst, type BeyondEntry } from "../../utils/beyond";
+import SeasonIcon from "../../components/SeasonIcon.astro";
+import { calendarMonths, describeEntry, inkLevel, newestFirst, type BeyondEntry } from "../../utils/beyond";
 
 const entries = (await getCollection(BEYOND_COLLECTION)).map(describeEntry).sort(newestFirst);
 const diary = entries.filter((entry) => entry.dated);
@@ -18,6 +19,8 @@ for (const entry of diary) {
 }
 
 const WEEKDAYS = ["日", "一", "二", "三", "四", "五", "六"];
+// 月曆上的章蓋得有點歪，角度依日期固定，每次建置都一樣
+const TILTS = [-5, 3, -2, 5];
 
 // 長期紀錄的小圖示，在文章 frontmatter 寫 icon: gamepad 指定。圖形來自 Lucide（ISC 授權）。
 const ICONS: Record<string, string> = {
@@ -28,10 +31,10 @@ const ICONS: Record<string, string> = {
 };
 ---
 
-<BeyondLayout title={UI_TEXT.beyond_title.cn} description={UI_TEXT.beyond_subtitle.cn} wide>
+<BeyondLayout title={UI_TEXT.beyond_title} description={UI_TEXT.beyond_subtitle} wide>
     <header class="title">
-        <h1>{UI_TEXT.beyond_title.cn}</h1>
-        <div class="title-note">{UI_TEXT.beyond_subtitle.cn}共 {entries.length} 篇。</div>
+        <h1>{UI_TEXT.beyond_title}</h1>
+        <div class="title-note">{UI_TEXT.beyond_subtitle}共 {entries.length} 篇。</div>
     </header>
 
     {
@@ -76,23 +79,44 @@ const ICONS: Record<string, string> = {
                                         {sheet.month}
                                         <small>月</small>
                                     </span>
-                                    <span class="cal-year">{sheet.year}</span>
+                                    <span class="cal-year">
+                                        {sheet.year}
+                                        <br />
+                                        {sheet.count} 篇，{sheet.chars.toLocaleString("en-US")} 字
+                                    </span>
                                 </div>
                                 <div class="cal-grid">
                                     {WEEKDAYS.map((name) => (
                                         <span class="cal-weekday">{name}</span>
                                     ))}
+                                    <span class="cal-divider">
+                                        <SeasonIcon season={sheet.season} />
+                                    </span>
                                     {sheet.cells.map((cell) =>
                                         cell?.entry ? (
                                             <a
                                                 href={cell.entry.href}
+                                                class={`ink-${inkLevel(cell.entry.chars)}`}
+                                                style={`--tilt: ${TILTS[cell.day % 4]}deg`}
                                                 aria-label={`${sheet.month} 月 ${cell.day} 日：${cell.entry.title}`}
                                             >
                                                 {cell.day}
+                                                {cell.term && <small>{cell.term}</small>}
                                             </a>
                                         ) : (
-                                            <span>{cell?.day}</span>
+                                            <span>
+                                                {cell?.day}
+                                                {cell?.term && <small>{cell.term}</small>}
+                                            </span>
                                         ),
+                                    )}
+                                </div>
+                                <div class="cal-ruler" aria-hidden="true">
+                                    {sheet.cells.map(
+                                        (cell, cellIndex) =>
+                                            cell && (
+                                                <i class:list={{ "is-entry": cell.entry, "is-sunday": cellIndex % 7 === 0 }} />
+                                            ),
                                     )}
                                 </div>
                             </div>

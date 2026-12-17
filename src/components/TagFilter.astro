@@ -1,6 +1,6 @@
 ---
 import { getTagCN, getTagEN } from "../utils/postHelper.ts";
-import { UI_TEXT, t, tPlaceholder } from "../i18n/ui";
+import { UI_TEXT } from "../i18n/ui";
 
 interface Props {
     tags: string[];
@@ -12,7 +12,7 @@ const { tags } = Astro.props;
 <div class="dropdown-container tag-filter-container">
     <button id="tag-filter-btn" class="interactive-container md dropdown-btn" data-dropdown="tag-dropdown">
         <i class="bx bx-filter-alt"></i>
-        <span {...t("filter_tags")}>{UI_TEXT.filter_tags.cn}</span>
+        <span>{UI_TEXT.filter_tags}</span>
         <span
             id="selected-count"
             class="badge"
@@ -30,7 +30,7 @@ const { tags } = Astro.props;
                 id="tag-search-input"
                 class="dropdown-search-input"
                 autocomplete="off"
-                {...tPlaceholder("tag_search_placeholder")}
+                placeholder={UI_TEXT.tag_search_placeholder}
             />
         </div>
 
@@ -61,12 +61,12 @@ const { tags } = Astro.props;
         <div class="dropdown-footer">
             <div class="footer-left">
                 <button id="logic-toggle" class="logic-btn">
-                    <span class="logic-label" {...t("logic_label")}>{UI_TEXT.logic_label.cn}</span>
-                    <span id="logic-text" class="logic-value" {...t("logic_and")}>{UI_TEXT.logic_and.cn}</span>
+                    <span class="logic-label">{UI_TEXT.logic_label}</span>
+                    <span id="logic-text" class="logic-value">{UI_TEXT.logic_and}</span>
                 </button>
                 <button id="clear-tags" class="footer-btn text-btn">
                     <i class="bx bx-refresh"></i>
-                    <span {...t("reset")}>{UI_TEXT.reset.cn}</span>
+                    <span>{UI_TEXT.reset}</span>
                 </button>
             </div>
         </div>
@@ -75,7 +75,6 @@ const { tags } = Astro.props;
 
 <script>
     import { listState } from "../scripts/listState";
-    import { setLocalized } from "../scripts/language";
     import { UI_TEXT } from "../i18n/ui";
 
     const tagFilterBtn = document.getElementById("tag-filter-btn");
@@ -98,8 +97,7 @@ const { tags } = Astro.props;
         }
         tagFilterBtn?.classList.toggle("active", tags.length > 0);
 
-        const logic = tagLogic === "OR" ? UI_TEXT.logic_or : UI_TEXT.logic_and;
-        setLocalized(logicText, logic.cn, logic.en);
+        if (logicText) logicText.textContent = tagLogic === "OR" ? UI_TEXT.logic_or : UI_TEXT.logic_and;
         logicToggleBtn?.classList.toggle("is-or", tagLogic === "OR");
     });
 

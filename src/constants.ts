@@ -10,10 +10,8 @@ export const BEYOND_COLLECTION = 'beyond' as const;
 export const STORAGE_KEYS = {
     isEnglish: "isEnglish",
     activeThemeId: "activeThemeId",
-    customThemes: "customThemes",
-    customAccentColor: "customAccentColor",
-    hoverGlowEnabled: "hoverGlowEnabled",
-    spotlightEnabled: "spotlightEnabled",
+    // 進入 Game 彩蛋前的主題，離開時回到這裡
+    themeBeforeGame: "themeBeforeGame",
     sortPreference: "sortPreference",
     difficultyPreference: "difficultyPreference",
     tagPreference: "tagPreference",

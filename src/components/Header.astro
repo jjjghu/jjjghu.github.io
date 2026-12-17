@@ -13,14 +13,10 @@ const { activeCategory } = Astro.props;
     <div class="header-title-row">
       <a href="/" class="site-title">
         <span
-          data-cn={UI_TEXT.header_title_prefix.cn}
-          data-en={UI_TEXT.header_title_prefix.en}
-          >{UI_TEXT.header_title_prefix.cn}</span
+          >{UI_TEXT.header_title_prefix}</span
         ><span
           class="accent-text"
-          data-cn={UI_TEXT.header_title_accent.cn}
-          data-en={UI_TEXT.header_title_accent.en}
-          >{UI_TEXT.header_title_accent.cn}</span
+          >{UI_TEXT.header_title_accent}</span
         >
       </a>
       <nav class="header-nav-row">
@@ -29,61 +25,44 @@ const { activeCategory } = Astro.props;
             <a
               href="/"
               class="nav-link"
-              data-category="leetcode"
-              data-cn={UI_TEXT.nav_leetcode.cn}
-              data-en={UI_TEXT.nav_leetcode.en}>{UI_TEXT.nav_leetcode.cn}</a
+              data-category="leetcode">{UI_TEXT.nav_leetcode}</a
             >
           </li>
           <li>
             <a
               href="/?category=zerojudge"
               class="nav-link"
-              data-category="zerojudge"
-              data-cn={UI_TEXT.nav_zerojudge.cn}
-              data-en={UI_TEXT.nav_zerojudge.en}>{UI_TEXT.nav_zerojudge.cn}</a
+              data-category="zerojudge">{UI_TEXT.nav_zerojudge}</a
             >
           </li>
           <li>
             <a
               href="/roadmap"
               class="nav-link"
-              data-category="roadmap"
-              data-cn={UI_TEXT.nav_roadmap.cn}
-              data-en={UI_TEXT.nav_roadmap.en}>{UI_TEXT.nav_roadmap.cn}</a
+              data-category="roadmap">{UI_TEXT.nav_roadmap}</a
             >
           </li>
           <li>
             <a
               href="/guide"
               class="nav-link"
-              data-category="guide"
-              data-cn={UI_TEXT.nav_guide.cn}
-              data-en={UI_TEXT.nav_guide.en}>{UI_TEXT.nav_guide.cn}</a
-            >
-          </li>
-          <li>
-            <a
-              href="/themes"
-              class="nav-link"
-              data-category="themes"
-              data-cn="主題"
-              data-en="Themes">主題</a
+              data-category="guide">{UI_TEXT.nav_guide}</a
             >
           </li>
           <li>
             <a
               href="https://gjplieqszy7.sg.larksuite.com/wiki/KJC1wRJAqidzAqkpCEClyp2YgUf?from=from_copylink"
-              class="nav-link"
-              data-cn={UI_TEXT.nav_note.cn}
-              data-en={UI_TEXT.nav_note.en}>{UI_TEXT.nav_note.cn}</a
+              class="nav-link external-link"
+              target="_blank"
+              rel="noopener"
+              aria-label={`${UI_TEXT.nav_note}（另開新分頁）`}
+              >{UI_TEXT.nav_note}<i class="bx bx-link-external" aria-hidden="true"></i></a
             >
           </li>
           <li>
             <a
               href="/beyond/"
-              class="nav-link"
-              data-cn={UI_TEXT.beyond_title.cn}
-              data-en={UI_TEXT.beyond_title.en}>{UI_TEXT.beyond_title.cn}</a
+              class="nav-link">{UI_TEXT.beyond_title}</a
             >
           </li>
         </ul>
@@ -96,12 +75,8 @@ const { activeCategory } = Astro.props;
             // 判斷當前應該 active 的分類
             let currentCategory = "";
 
-            // 判斷是否在 themes 頁面
-            if (pathname.includes("/themes")) {
-              currentCategory = "themes";
-            }
             // 判斷是否在 roadmap 頁面 (相容結尾有沒有斜線)
-            else if (pathname.includes("/roadmap")) {
+            if (pathname.includes("/roadmap")) {
               currentCategory = "roadmap";
             }
             // 判斷是否在 guide 頁面
@@ -205,6 +180,13 @@ const { activeCategory } = Astro.props;
     display: flex;
     align-items: center;
     height: 100%;
+  }
+
+  /* 外部連結：文字後面的小圖示，提示會離開網站 */
+  .external-link i {
+    margin-left: 4px;
+    font-size: 0.85em;
+    opacity: 0.7;
   }
 
   .nav-links a:hover,
