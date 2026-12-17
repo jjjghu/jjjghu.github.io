@@ -1,87 +1,93 @@
-# 程式解題紀錄 (Coding Notes)
+# 程式解題紀錄
 
-這是一個基於 [Astro](https://astro.build/) 構建的靜態網站，用於記錄 LeetCode、ZeroJudge 等平台的解題心得。網站支援多語言 (中/英)、標籤篩選、難度分類以及即時搜尋功能。
+以 [Astro](https://astro.build/) 建置的靜態網站，分成兩個部分：
 
-## 專案結構概覽
+- **解題**：LeetCode、ZeroJudge 的題解與演算法文章，首頁可依分類、難度、標籤篩選與排序，並切換力扣中國／國際版連結。
+- **解題之外**（`/beyond/`）：日記與長期紀錄（遊戲、書、影片）。刻意使用獨立的版面與排版規則，不受解題站的主題影響。
 
-本專案採用元件化設計，核心邏輯與 UI 分離，以提升維護性。
+需要 Node.js 22.12 以上。安全邊界與部署防護見 [SECURITY.md](./SECURITY.md)。
 
-### 1. 核心頁面 (Pages)
-- **`src/pages/index.astro`**: 首頁。
-    - 負責讀取並合併所有解題文章 (LeetCode + ZeroJudge)。
-    - 初始化 `src/scripts/postFilter.ts` 中的篩選系統。
-    - 渲染主要的篩選器 (`TagFilter`, `SortDropDown`, `DifficultyDropDown`) 和文章列表 (`PostRow`)。
-- **`src/pages/[...slug].astro`**: 文章內頁。
-    - 使用動態路由產生每一篇解題文章的頁面。
-    - 負責渲染 Markdown 內容、目錄 (TOC) 以及切換該篇文章的中英文標題/連結。
+## 指令
 
-### 2. 核心邏輯 (Logic & Utils)
+| 指令 | 用途 |
+| --- | --- |
+| `npm run dev` | 開發伺服器（會載入 `beyond/drafts/` 草稿） |
+| `npm run build` | 建置靜態網站到 `dist/` |
+| `npm run preview` | 預覽建置結果 |
+| `npm test` / `npm run test:run` | Vitest 單元測試（監聽／跑一次） |
+| `npm run check` | Astro 與 TypeScript 型別檢查 |
+| `npm run test:browser` | Playwright 瀏覽器測試，需先 `npm run build`（`tests/preview.mjs` 在 4322 埠起預覽） |
 
-**📖 詳細設計見 [ARCHITECTURE.md](./ARCHITECTURE.md)**
+## 內容
 
-- **`src/scripts/filterEngine.ts`**: 篩選邏輯引擎
-    - 純邏輯層，支援分類、難度、標籤（AND/OR）、文本搜尋篩選
-    - 獨立可測試，無 DOM 依賴
-- **`src/scripts/sortEngine.ts`**: 排序邏輯引擎
-    - 支援 ID 排序（純數字和混合型）、日期排序
-    - 獨立可測試，無副作用
-- **`src/scripts/postFilter.ts`**: PostFilterManager 編排層
-    - 監聽篩選器事件，管理狀態
-    - 調用 FilterEngine/SortEngine 進行計算
-    - 更新 DOM、處理語言切換
-- **`src/i18n/ui.ts`**: **UI 文字中心**。
-    - 集中管理所有介面上的文字 (如 "所有文章", "篩選標籤", "題號" 等) 及其對應的中英文翻譯。
-- **`src/utils/dateHelper.ts`**: 日期格式化工具。
+都在 `src/content/`，集合定義在 `src/content.config.ts`。
 
-### 3. 元件交互 (Components Interaction)
+| 資料夾 | 網址 | 說明 |
+| --- | --- | --- |
+| `leetcode/`、`zerojudge/` | `/<slug>/` | 題解，frontmatter 見下方 |
+| `articles/` | `/<檔名>/` | 演算法文章與 roadmap，frontmatter 只有 `title`、`description` |
+| `beyond/` | `/beyond/<檔名>/` | 日記，檔名即日期（`2026_11_13.md`），frontmatter 可全部省略 |
+| `beyond/長期紀錄/` | `/beyond/<檔名>/` | 沒有日期的長期紀錄，可寫 `icon: gamepad \| play \| book` |
+| `beyond/drafts/` | 只在 dev | 草稿，已列入 `.gitignore`；要發布就搬到上一層 |
 
-#### 首頁篩選流程
-1.  **使用者操作**：例如點擊 `TagFilter` 的某個標籤。
-2.  **發送事件**：`TagFilter.astro` 內部的 Script 發出自定義事件 `tag-filter-change`。
-3.  **接收與處理**：`PostFilterManager` (在 `index.astro` 中初始化) 監聽到事件。
-4.  **更新視圖**：`PostFilterManager` 根據當前的標籤、搜尋關鍵字、難度、分類，計算出哪些 `PostRow` 應該顯示，並修改其 `style.display`。
+題解 frontmatter：
 
-#### 多語言切換流程
-1.  **切換按鈕**：使用者點擊 Header 或首頁的 `EN/中` 按鈕。
-2.  **狀態更新**：`localStorage` 中的 `isEnglish` 狀態被切換。
-3.  **DOM 更新**：
-    -   `PostFilterManager` (首頁) 或內頁腳本會抓取所有帶有 `data-cn` / `data-en` 屬性的元素。
-    -   根據當前語言將 `textContent` 替換為對應的屬性值。
-
-## 新增文章
-
-在 `src/content/` 下對應的資料夾 (如 `leetcode` 或 `zerojudge`) 建立 Markdown 檔案即可。
-Frontmatter 範例：
 ```yaml
 ---
 category: "leetcode"
 title: "1. 兩數之和"
-en_title: "1. Two Sum"
+en_title: "1. Two Sum"        # 選填，國際版標題
 problem_id: "1"
-difficulty: "easy"
+difficulty: "easy"            # 必須在 src/utils/difficulty.ts 的難度表內
 tags: ["array", "hash-table"]
-link: "https://leetcode.com/..."
+link: "https://leetcode.cn/..."
+en_link: "https://leetcode.com/..."  # 選填
 date: "2023-01-01"
 ---
 ```
 
-## 開發指令
+新增 LeetCode 題目可用 `node scripts/create-leetcode.js <題目網址或 slug>`，從 LeetCode GraphQL 取得題目資訊建立檔案。
 
-需要 Node.js 22.12 以上版本。安全邊界、主題限制與部署防護見 [SECURITY.md](./SECURITY.md)。
+## 解題站
 
-- `npm run dev`: 啟動本地開發伺服器。
-- `npm run build`: 建置靜態網站。
-- `npm test`: 以監聽模式執行單元測試。
-- `npm run test:run`: 執行一次單元測試並結束。
-- `npm run check`: 檢查 Astro 與 TypeScript 型別。
-- `npm run test:browser`: 建置後執行 Chrome 瀏覽器回歸測試。
+- **頁面**：`src/pages/index.astro`（題目清單，資料以 JSON 資料島嵌入）、`[...slug].astro`（題解）、`[article].astro`（文章）。版面是 `src/layouts/Layout.astro`。
+- **清單邏輯**：`src/scripts/postList.ts` 是純函式（偏好解析、篩選、排序）；`listState.ts` 是瀏覽器端唯一的狀態來源，下拉元件與清單都 subscribe 它。
+- **平台切換**：`src/scripts/language.ts`。storage key 沿用舊名 `isEnglish`（true 代表國際版），元素以 `data-cn` / `data-en` 標記。
+- **主題**：`src/themes.ts` 是官方主題註冊表（dark、light、game）。game 是長按主題按鈕的彩蛋，CSS 在 `public/styles/themes/game.css`；`Layout.astro` 在建置時把主題 CSS 嵌入 head，避免閃爍。
+- **其他單一來源**：難度表 `src/utils/difficulty.ts`、localStorage 鍵名 `src/constants.ts`、標籤中英對照 `src/data/tag_mapping.json`、UI 文字 `src/i18n/ui.ts`。
 
-## 單元測試
+## 解題之外
 
-本專案包含 **66 個單元與整合測試**，覆蓋篩選、排序、內容與安全邊界：
-- **FilterEngine** (14 個測試)：分類、難度、標籤（AND/OR）、搜尋、組合篩選
-- **SortEngine** (10 個測試)：ID 排序、日期排序、邊界情況
-- **安全與內容測試**：XSS、CSS 資源限制、儲存容錯、匯入檔案安全、Markdown 清理、CSP 及全站路由。
+- **頁面**：`src/pages/beyond/index.astro`（長期紀錄＋依年份分組的日記時間軸，左側月曆隨捲動翻頁）、`beyond/[slug].astro`（單篇，標題旁是日曆頁，文末是前後篇）。版面是 `src/layouts/BeyondLayout.astro`。
+- **資料**：`src/utils/beyond.ts` 從檔名推日期、產生月曆，並計算二十四節氣（壽星公式＋例外表，適用 2001–2100）。季節圖示在 `src/components/SeasonIcon.astro`。
+- **字體**：黑體、明體、楷體三種，選擇存在 `localStorage.beyondMood`，由 head 的 inline script 在首次繪製前套用。字型自行託管（`@fontsource`）。
+- **所見即所得的排版**（只作用於 `beyond/`）：
+  - `src/plugins/remark-strict-blocks.mjs`：引言、清單只包含自己的行，下一行不會被併進去。
+  - `src/plugins/rehype-tight.mjs`：原稿中與上一塊之間沒有空行的區塊，網頁上也不留間距。
+  - 段落內的單一換行照樣換行。
+- **連結卡片**：單獨成一段的 YouTube、bilibili、Steam 連結會變成卡片（`src/plugins/remark-link-card.mjs`）。縮圖與標題要事先下載：
 
-測試框架：[Vitest](https://vitest.dev/)  
-測試文件：`src/**/*.test.ts`、`scripts/*.test.ts`；瀏覽器測試位於 `tests/browser/`。
+  ```sh
+  node scripts/fetch-cards.mjs              # 掃描已發布的文章
+  node scripts/fetch-cards.mjs <檔案>...     # 只掃描指定檔案，例如草稿
+  ```
+
+  結果存在 `src/data/link-cards.json` 與 `public/cards/`。網站不向外部讀圖。
+- **日記匯入**：`node scripts/import-diary.mjs <日記檔或資料夾>...` 把 `.txt` 原稿複製成 `beyond/drafts/` 草稿，不覆寫已存在的檔案。
+- **VS Code 同步預覽**：`tools/beyond-preview/` 是一個擴充功能，配合 dev 伺服器上的 `src/plugins/beyond-preview-sync.mjs`，讓編輯器與預覽網頁互相跟著切換。安裝方式見該資料夾的 README。
+
+## 其他 Markdown 外掛與工具
+
+| 檔案 | 作用 |
+| --- | --- |
+| `src/plugins/remark-link.mjs` | 文中的題號自動連到對應題解 |
+| `src/plugins/shiki-code-title.mjs` | code fence 的 `title="..."` 顯示成標題列 |
+| `src/plugins/security-policy.mjs` | 產生 CSP，inline script 以雜湊放行 |
+| `src/utils/post-catalog.mjs` | 給設定檔與外掛用的文章目錄（它們拿不到 `astro:content`） |
+| `scripts/fix-inline-math.mjs` | 把誤寫成 `$$x$$` 的行內公式改成 `$x$` |
+| `scripts/first-played.mjs` | 用 Steam 成就日期查 `Games.md` 裡每款遊戲的首次遊玩時間 |
+
+## 測試
+
+- 單元測試：`src/**/*.test.ts`、`scripts/*.test.ts`（Vitest），涵蓋清單篩選排序、月曆與節氣、Markdown 外掛、安全邊界與內容稽核。
+- 瀏覽器測試：`tests/browser/*.spec.ts`（Playwright），涵蓋題目清單、解題之外、CSP 與儲存容錯。

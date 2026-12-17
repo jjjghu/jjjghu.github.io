@@ -74,6 +74,21 @@ it('keeps the line after a quote out of the quote, but only in the beyond sectio
   expect(await render('leetcode/0001.md')).toMatch(/<blockquote> <p>註解一 註解二 後文 第二個註解 再後文<\/p>/);
 });
 
+it('keeps the line after a list out of the list, but indented lines and sub-lists stay in the item', async () => {
+  const render = async (source: string, path = 'beyond/長期紀錄/Games.md') =>
+    (await renderer.render(source, { fileURL: new URL(`file:///D:/site/src/content/${path}`) })).code.replace(/\s+/g, ' ');
+
+  // Games.md：清單下一行的說明自成一段，貼著清單；再下面的引言貼著說明
+  expect(await render('- 一\n- 二\n簡易規則如下\n> - 規則')).toBe(
+    '<ul> <li>一</li> <li>二</li> </ul> <p class="tight">簡易規則如下</p> ' +
+      '<blockquote class="tight"> <ul> <li>規則</li> </ul> </blockquote>',
+  );
+  // 有縮排的續行與子清單仍屬於該項
+  expect(await render('- 一\n  續行\n  - 子項\n- 二')).toBe('<ul> <li>一 續行 <ul> <li>子項</li> </ul> </li> <li>二</li> </ul>');
+  // 解題文章維持標準 Markdown 的行為
+  expect(await render('- 一\n說明', 'leetcode/0001.md')).toBe('<ul> <li>一 說明</li> </ul>');
+});
+
 it('in the beyond section, any block written right under another sticks to it, like Lark', async () => {
   const render = async (source: string) =>
     (await renderer.render(source, { fileURL: new URL('file:///D:/site/src/content/beyond/a.md') })).code.replace(/\s+/g, ' ');

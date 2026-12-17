@@ -31,7 +31,7 @@ test('dropdowns close on outside click and only one is open at a time', async ({
   await expect(page.locator('#diff-menu')).toBeHidden();
 });
 
-test('sort, tags, search and language all drive the same list', async ({ page }) => {
+test('sort, tags, search and platform all drive the same list', async ({ page }) => {
   await page.goto('/');
   const total = await page.locator(visibleRows).count();
   const firstId = () => page.locator(visibleRows).first().getAttribute('data-post-id');
@@ -48,17 +48,18 @@ test('sort, tags, search and language all drive the same list', async ({ page })
   expect(tagged).toBeLessThan(total);
   await expect(page.locator('#result-count')).toHaveText(`共 ${tagged} 篇`);
 
+  // 平台切換只換題目標題、標籤與難度，介面文字維持中文
   await page.click('#lang-toggle');
-  await expect(page.locator('#result-count')).toHaveText(`Total ${tagged} posts`);
-  await expect(page.locator('#logic-text')).toHaveText('Match All (AND)');
+  await expect(page.locator('#result-count')).toHaveText(`共 ${tagged} 篇`);
+  await expect(page.locator('#logic-text')).toHaveText('包含所有 (AND)');
 
-  // 點語言按鈕算點擊外部，選單已關閉，要重新打開
+  // 點平台按鈕算點擊外部，選單已關閉，要重新打開
   await expect(page.locator('#tag-dropdown')).toBeHidden();
   await page.click('#tag-filter-btn');
   await page.click('#clear-tags');
   await page.fill('#text-search', 'zzzz-no-such-post');
   await expect(page.locator(visibleRows)).toHaveCount(0);
-  await expect(page.locator('#no-results')).toHaveText('No matching posts found.');
+  await expect(page.locator('#no-results')).toHaveText('沒有找到符合的題目。');
 
   // 偏好在重新載入後保留
   await page.reload();

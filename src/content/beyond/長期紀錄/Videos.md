@@ -4,9 +4,11 @@ icon: play
 ---
 
 「類別不限」，在條件放寬之後，突然就多了好多想放上來的影片。推薦一部影片，不代表我同意這位創作者所有其他影片中的所有看法，甚至這部影片中的所有看法。為了避免可能的麻煩，先留些話疊甲護體。
->A：你說會不會有人看到「疊甲護體」後，由於對中國用語感到厭惡，從而莫名的為你貼些標籤？再加上有蠻多中國那邊的「UP主」。
->B：我沒辦法啊，好看是真好看。
+> A：你說會不會有人看到「疊甲護體」後，由於對中國用語感到厭惡，從而莫名的為你貼些標籤？再加上有蠻多中國那邊的「UP主」。
+> B：我沒辦法啊，好看是真好看。
 有些影片不只一部，太多就不會全放，同樣作者的東西有些會被重複放上來，非常主觀的排了個名。好難排啊……。
+
+
 - [Animation vs Animator](https://www.youtube.com/watch?v=Qb1VvUf21L4&list=TLGG8zAhStTkHRQyMDExMjAyNg&index=1)（Alan Becker）
 - [Skyblock: The Great Potato War](https://www.youtube.com/watch?v=5qjnDd1rsII&list=PLQSoWXSpjA39U94TANpW67fxfYhm5CFFT)（Technoblade）
 - [致迷茫焦慮的00後們（上）](https://www.bilibili.com/video/BV1YtZWBeEVu/?share_source=copy_web&vd_source=360585d382bfb7f5deadb7d2139b8d65)（我是喜悅）
@@ -38,4 +40,3 @@ icon: play
 - [最偉大的龐氏騙局？從上街到躺平，為什麼最後買單的總是晚出生的人](https://youtu.be/56x-mG7jUqY)
 - [在你不知道的角落，前端的未來正在回歸本源](https://www.youtube.com/watch?v=J_xIxliB0Jo)（原子能）
 - [撥了十個小時紋絲不動，這玩意兒真是人類能打開的嗎？](https://www.youtube.com/watch?v=fr-pDoXgkts)（GM 的秘密基地）
-- [從偏見到和解：台灣陸配子女在「國安疑慮」下的身份認同－ BBC News 中文](https://www.youtube.com/watch?v=lXrnK-3mDzU)（BBC News 中文）

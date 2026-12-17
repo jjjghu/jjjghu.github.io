@@ -2,7 +2,7 @@ import { defineConfig } from "astro/config";
 import remarkMath from "remark-math";
 import rehypeKatex from "rehype-katex";
 import remarkLink from "./src/plugins/remark-link.mjs";
-import remarkStrictQuote from "./src/plugins/remark-strict-quote.mjs";
+import remarkStrictBlocks from "./src/plugins/remark-strict-blocks.mjs";
 import remarkLinkCard from "./src/plugins/remark-link-card.mjs";
 import rehypeTight, { keepPosition } from "./src/plugins/rehype-tight.mjs";
 import beyondPreviewSync from "./src/plugins/beyond-preview-sync.mjs";
@@ -25,7 +25,7 @@ export default defineConfig({
   markdown: {
     syntaxHighlight: false,
     processor: unified({
-      remarkPlugins: [remarkMath, remarkStrictQuote, remarkLinkCard, remarkLink, remarkCodeMeta],
+      remarkPlugins: [remarkMath, remarkStrictBlocks, remarkLinkCard, remarkLink, remarkCodeMeta],
       rehypePlugins: [
         rehypeRaw,
         [rehypeSanitize, {

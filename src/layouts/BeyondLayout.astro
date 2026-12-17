@@ -4,7 +4,7 @@
 // 整頁是平的，只有日曆紙（列表頁的月曆、單篇頁的日曆頁）是浮起來的白紙；背後是很淡的年份浮水印。
 // 顏色與字級自成一套，不受站內主題（深色／淺色／遊戲）影響。
 import "katex/dist/katex.min.css";
-// 閱讀氛圍（信紙、手札）用的字體，放在站內（安全政策只允許同網域字型）。
+// 明體、楷體兩種閱讀氛圍用的字體，放在站內（安全政策只允許同網域字型）。
 // 每種字切成約 110 個 unicode-range 小檔，瀏覽器只下載頁面上用到的字；沒選這個氛圍就一個也不下載。
 import "@fontsource/noto-serif-tc/400.css";
 import "@fontsource/noto-serif-tc/700.css";
@@ -95,12 +95,12 @@ const { title, description = "解題以外的文字", wide = false, source } = A
         --bz-serif: "Noto Serif TC", "Songti TC", serif;
         --bz-kai: "LXGW WenKai TC", "Kaiti TC", serif;
         --cal-flip: 350ms; /* 和 pages/beyond/index.astro 的 FLIP_MS 一致 */
-        --bz-accent: #3d5a73; /* 藍黑墨水；信紙、手札各有自己的墨色 */
+        --bz-accent: #3d5a73; /* 黑體：藍黑墨水；明體、楷體各有自己的墨色 */
         --bz-body: var(--bz-sans); /* 內文與標題的字體，隨閱讀氛圍換 */
     }
 
     /* ---- 閱讀氛圍：一次換掉字體、紙色、墨色與強調色，而不只是字體 ---- */
-    /* 信紙：明體、米白紙、褐黑墨，強調色像封蠟的赭紅 */
+    /* 明體：米白紙、褐黑墨，強調色像封蠟的赭紅 */
     html[data-mood="letter"] {
         --bz-bg: #f3eee4;
         --bz-fg: #3b352d;
@@ -114,7 +114,7 @@ const { title, description = "解題以外的文字", wide = false, source } = A
         --bz-body: var(--bz-serif);
     }
 
-    /* 手札：楷體、帶一點綠的紙、深墨綠，像鋼筆寫在筆記本上 */
+    /* 楷體：帶一點綠的紙、深墨綠，像鋼筆寫在筆記本上 */
     html[data-mood="notebook"] {
         --bz-bg: #eef0e8;
         --bz-fg: #2f3a33;

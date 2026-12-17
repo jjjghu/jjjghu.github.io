@@ -22,7 +22,7 @@ export function secureHtml(html) {
         "default-src 'self'",
         `script-src 'self' ${[...hashes].join(' ')}`,
         "script-src-attr 'none'",
-        // Custom themes, syntax highlighting and layout controls require inline CSS.
+        // Syntax highlighting, theme CSS and layout controls require inline CSS.
         "style-src 'self' 'unsafe-inline'",
         "img-src 'self' data:",
         // KaTeX embeds a small subset of its fonts as data URLs in generated CSS.
